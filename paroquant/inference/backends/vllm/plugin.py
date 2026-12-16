@@ -58,14 +58,19 @@ def _rotation_weight_loader(
     """Load per-projection rotation params into the partitioned param tensor.
 
     vLLM calls this with different shard_id types depending on the merge:
-      None         → single projection, copy directly
+      None         → single projection, or a projection already fused on disk
+                     (e.g. Phi-3/Phi-4 qkv_proj / gate_up_proj): one rotation
+                     shared by all partitions, copy to every index
       "q"/"k"/"v"  → QKV merge, map to partition index 0/1/2
       int          → gate/up merge, use as partition index
       tuple        → fused projections (e.g. Qwen3.5), copy to each index
     """
     if loaded_shard_id is None:
-        target = param.data[0] if param.data.dim() > loaded_weight.dim() else param.data
-        target.copy_(_maybe_shard_input(target, loaded_weight))
+        if param.data.dim() > loaded_weight.dim():
+            for target in param.data:
+                target.copy_(_maybe_shard_input(target, loaded_weight))
+        else:
+            param.data.copy_(_maybe_shard_input(param.data, loaded_weight))
         return
 
     indices = (
