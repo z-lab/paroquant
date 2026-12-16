@@ -36,7 +36,7 @@ def _load_tokens(dataset_name: str, seq_len: int, tokenizer, seed: int = 0) -> t
         while True:
             text = data[rng.randint(0, len(data) - 1)]["text"]
             input_ids = tokenizer(text, return_tensors="pt").input_ids
-            if input_ids.shape[1] >= seq_len:
+            if input_ids.shape[1] > seq_len:
                 break
         offset = rng.randint(0, input_ids.shape[1] - seq_len - 1)
         chunks.append(input_ids[:, offset : offset + seq_len])
