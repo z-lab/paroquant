@@ -155,7 +155,7 @@ def get_calib_dataset(
         dataset = load_dataset("mit-han-lab/pile-val-backup", split="validation")
         dataset = dataset.shuffle(seed=seed)
     elif data == "wikitext2":
-        dataset = load_dataset("wikitext", "wikitext-2-raw-v1", split=split)
+        dataset = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split=split)
         dataset = dataset.shuffle(seed=seed)
     elif data == "c4":
         if split == "train":
@@ -176,7 +176,6 @@ def get_calib_dataset(
         dataset = load_dataset(
             "liang2kl/RedPajama-Data-1T-Sample-Backup",
             split="train",
-            trust_remote_code=True,
         )
         dataset = dataset.shuffle(seed=seed)
         test_size = int(len(dataset) * test_split)
@@ -246,6 +245,10 @@ def capture_layer_inputs_and_args(
                 layer_kwargs.pop("use_cache", None)
                 layer_kwargs.pop("past_key_value", None)
                 layer_kwargs.pop("past_key_values", None)
+                # transformers>=5 renamed the decoder-layer KV-cache kwarg to `cache`. Keeping it would make
+                # every optimization forward append K/V to a shared DynamicCache (memory blow-up, and the
+                # cached K/V would chain autograd graphs across batches).
+                layer_kwargs.pop("cache", None)
 
             other_args_batches_list[self.layer_idx].append(
                 tuple(arg.cpu() if isinstance(arg, torch.Tensor) else arg for arg in args[1:])

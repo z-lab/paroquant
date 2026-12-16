@@ -12,7 +12,7 @@ import paroquant.inference.backends.transformers.quantizer  # noqa: F401
 
 
 _DATASETS = {
-    "wikitext2": ("wikitext", {"name": "wikitext-2-raw-v1", "split": "test"}),
+    "wikitext2": ("Salesforce/wikitext", {"name": "wikitext-2-raw-v1", "split": "test"}),
     "c4": (
         "allenai/c4",
         {

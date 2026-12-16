@@ -26,7 +26,7 @@ paroquant = "paroquant.inference.backends.vllm:register"
 transformers = [
     "torch>=2.8",
     "torchvision",
-    "transformers>=4.55",
+    "transformers>=5.0",
     "autoawq",
     "ninja",
 ]

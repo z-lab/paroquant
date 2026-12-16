@@ -29,7 +29,7 @@ def _load_rotation_extension():
         build_directory=str(build_dir),
         extra_cuda_cflags=[
             "-O3",
-            "-std=c++17",
+            "-std=c++20",
             "-U__CUDA_NO_HALF_OPERATORS__",
             "-U__CUDA_NO_HALF_CONVERSIONS__",
             "-U__CUDA_NO_BFLOAT16_OPERATORS__",
@@ -38,7 +38,7 @@ def _load_rotation_extension():
             "--expt-extended-lambda",
             "--use_fast_math",
         ],
-        extra_cflags=["-O2", "-std=c++17"],
+        extra_cflags=["-O2", "-std=c++20"],
         verbose=False,
     )
     try:
