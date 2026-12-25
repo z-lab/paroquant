@@ -342,8 +342,8 @@ def _is_io_layer(path, module):
     return hasattr(module, "to_quantized") and (path.endswith("embed_tokens") or path.endswith("lm_head"))
 
 
-def load(model_path: str, lazy: bool = False, force_text: bool = False) -> tuple:
-    """Load a ParoQuant model for MLX. Returns (model, processor, is_vlm)."""
+def load(model_path: str, lazy: bool = False, force_text: bool = False, return_config: bool = False) -> tuple:
+    """Return (model, processor, is_vlm), optionally followed by the model config."""
     from huggingface_hub import snapshot_download
 
     local_dir = Path(model_path)
@@ -392,4 +392,6 @@ def load(model_path: str, lazy: bool = False, force_text: bool = False) -> tuple
     processor = _load_processor(local_dir, model, is_vlm)
     logger.info("Loaded %s model from %s (VLM=%s).", config.get("model_type", "unknown"), model_path, is_vlm)
 
+    if return_config:
+        return model, processor, is_vlm, config
     return model, processor, is_vlm
