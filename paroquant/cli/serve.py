@@ -63,7 +63,7 @@ def _serve_mlx():
     if not model_arg:
         raise ValueError("Model path is required (use --model or MODEL environment variable).")
 
-    model, processor, is_vlm = paro_load(model_arg, force_text=llm_only)
+    model, processor, is_vlm, config = paro_load(model_arg, force_text=llm_only, return_config=True)
 
     if is_vlm:
         import mlx_vlm.server as mlx_server
@@ -85,9 +85,12 @@ def _serve_mlx():
         import mlx_lm.server as mlx_server
 
         tokenizer = getattr(processor, "tokenizer", processor)
-        sys.argv = stripped_argv
+        # mlx_lm uses --model to identify the default model and list local paths in /v1/models.
+        sys.argv = [*stripped_argv, "--model", model_arg]
 
-        def _patched_load(path_or_hf_repo, tokenizer_config=None, adapter_path=None, **kwargs):
+        def _patched_load(path_or_hf_repo, tokenizer_config=None, adapter_path=None, return_config=False, **kwargs):
+            if return_config:
+                return model, tokenizer, config
             return model, tokenizer
 
     mlx_server.load = _patched_load
